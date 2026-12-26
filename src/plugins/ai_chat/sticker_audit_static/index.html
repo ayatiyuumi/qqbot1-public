@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>表情包改标</title>
+  <link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+  <header>
+    <h1>表情包改标</h1>
+    <p>只改本地库的短名、画面、图上文字、场景和标签；禁用后机器人不会再发出。待补标可点「再标一次」，或一次补最多 5 张。</p>
+    <label class="token">令牌 <input id="token" type="password" autocomplete="off"></label>
+    <button id="reload" type="button">刷新</button>
+    <span id="status"></span>
+  </header>
+  <nav class="toolbar">
+    <div class="filters" id="filters">
+      <button type="button" data-filter="all" class="active">全部</button>
+      <button type="button" data-filter="incomplete">待补标</button>
+      <button type="button" data-filter="disabled">已禁用</button>
+    </div>
+    <input id="search" type="search" placeholder="搜短名、画面、文字、标签" autocomplete="off">
+    <button id="batch" type="button">批量补标</button>
+    <span id="counts"></span>
+  </nav>
+  <main id="list"></main>
+  <script src="static/app.js"></script>
+</body>
+</html>

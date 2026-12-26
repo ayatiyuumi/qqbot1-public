@@ -1,0 +1,6 @@
+# 网络谐音/热梗库入口（兼容旧路径）
+# 大批量条目在 slang/ 目录按主题分文件。
+# 对话时按需检索注入，不会全量进 prompt。
+# 格式：- 词A / 词B ≈ 释义
+# 开关：config.SLANG_INJECT；每次最多 SLANG_MAX_HITS 条。
+# 改文件后下次对话自动重载（按 mtime），一般不用重启；改 .py 需 nb run。

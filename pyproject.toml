@@ -1,0 +1,80 @@
+# 本文件声明项目身份与依赖；它不保存模型密钥，也不是插件的运行时数据文件。
+# 版本上限和固定版本承担兼容约束；调整依赖前需核对对应接入层及安装脚本。
+[project]
+name = "qqbot1"
+version = "0.1.0"
+description = "NoneBot2 QQ bot with AI chat, link parsing, subscriptions, image library and group tools"
+readme = "README.md"
+# 媒体下载/转码模块使用 Python 3.11 加入的 asyncio.timeout；
+# 安装时就拒绝更旧的解释器，避免启动成功后执行媒体命令才报错。
+requires-python = ">=3.11, <4.0"
+dependencies = [
+    # `nb run` 是 README 和迁移说明使用的启动命令；把 CLI 写入依赖，
+    # 新电脑重建虚拟环境后无需再额外手动安装。
+    "nb-cli>=1.0.0",
+    "nonebot2[fastapi,httpx]>=2.5.0",
+    "nonebot-adapter-onebot>=2.4.6",
+    "httpx[http2]>=0.26.0,<1.0.0",
+    "Pillow>=10.0.0",
+    "edge-tts>=6.1.0",
+    # 登录超时、鉴权恢复与 DNS 接入层已按 0.15.0 接口验证。
+    "oopz-sdk>=0.15.0",
+    # AI 表情搜索和图片生成工具使用 FastMCP。
+    "mcp<2.0",
+    # 新平台解析与离线 GIF 转码。imageio-ffmpeg 提供 Windows 可执行文件。
+    "yt-dlp==2026.8.19",
+    "yt-dlp-ejs==0.8.0",
+    "imageio-ffmpeg==0.6.0",
+    # 社区功能包：固定已核对版本，加载入口由 src/plugins 下的本地接入层管理。
+    "nonebot-plugin-anime-trace==0.2.3",
+    "YetAnotherPicSearch==2.0.10",
+    "nonebot-plugin-wordcloud==0.11.1",
+    "nonebot-plugin-memes==0.8.1",
+    "nonebot-plugin-emojimix==0.4.1",
+    "nonebot-plugin-comment-analysis==0.2.3",
+    "nonebot-plugin-fortune==0.4.12+qqbot1.1",
+    "nonebot-plugin-who-at-me==0.3.3+qqbot1.1",
+    "nonebot-plugin-antirecall==0.1.4",
+    "nonebot-plugin-follow-withdraw==0.2.0",
+    "nonebot-plugin-tarot==0.4.0.post4+qqbot1.1",
+    "nonebot-plugin-flo-luck==0.2.1",
+    "nonebot-plugin-nbnhhsh==0.2.3",
+    "nonebot-plugin-boardgame==0.4.1",
+    "nonebot-plugin-multincm==1.3.1.post1+qqbot1.1",
+    "nonebot-plugin-what2eat==0.3.6+qqbot1.1",
+    "nonebot-plugin-random-stereotypes==0.5.0",
+    "pyncm==1.8.1",
+    "silk-python>=0.2.7",
+    "nonebot-plugin-htmlrender==0.4.0",
+    "peewee>=3.14.4",
+    "nonebot-plugin-orm[sqlite]==0.8.3",
+    # 运行 scripts/install_community_plugins.py 生成兼容 wheel 后安装。
+    # 仅放宽旧依赖上限；来源、校验值和修改内容记录在 .community-wheels 中。
+    "PicImageSearch==3.12.11+qqbot1.1",
+    "ELF-RSS==2.6.25+qqbot1.1",
+]
+
+# 可选 cookies 依赖只为浏览器登录导出工具提供 Playwright；常规机器人启动无需主动打开浏览器。
+[project.optional-dependencies]
+cookies = ["playwright>=1.50,<2"]
+chatgpt-plus = [
+    "PyJWT[crypto]>=2.10,<3",
+    "filelock>=3.12,<4",
+    "pywin32>=306; sys_platform == 'win32'",
+]
+
+# NoneBot 从 src/plugins 扫描本地插件，再加载内置 echo；目录可扫描不代表每个插件加载成功。
+# 插件导入可以注册响应器与启动/关闭钩子，实际运行状态需查看日志或监控台。
+[tool.nonebot]
+plugin_dirs = ["src/plugins"]
+builtin_plugins = ["echo"]
+
+# 适配器负责把 NapCat 的 OneBot V11 事件交给 NoneBot；它与聊天/解析插件是两层不同职责。
+[tool.nonebot.adapters]
+nonebot-adapter-onebot = [
+    { name = "OneBot V11", module_name = "nonebot.adapters.onebot.v11" }
+]
+"@local" = []
+
+[tool.nonebot.plugins]
+"@local" = []

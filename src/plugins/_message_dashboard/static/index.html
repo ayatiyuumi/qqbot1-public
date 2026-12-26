@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#202e3a">
+  <title>群聊动态 · Bot 监控台</title>
+  <!-- 样式决定外观；三个 defer 脚本依次处理消息、交互扩展和健康状态。 -->
+  <link rel="stylesheet" href="/message-dashboard/static/app.css">
+  <!-- defer 保证 HTML 解析完成后按下面的顺序执行：app.js 先提供 window.dashboard，扩展才能复用。
+       元素 id 是脚本与页面之间的接口；改名时必须同步修改脚本中的 document.getElementById。 -->
+  <script defer src="/message-dashboard/static/app.js"></script>
+  <script defer src="/message-dashboard/static/features.js"></script>
+  <script defer src="/message-dashboard/static/health.js"></script>
+</head>
+<body>
+  <!-- 键盘导航与屏幕阅读器可以直接跳到消息列表；aria-* 描述状态，不承担后台权限校验。 -->
+  <a class="skip-link" href="#message-list">跳至消息列表</a>
+  <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+  <!-- 左侧导航：群列表由 app.js 填充，选择群后更新消息和发送目标。 -->
+  <aside class="sidebar" id="sidebar" aria-label="群聊导航">
+    <a class="brand" href="/message-dashboard/" aria-label="Bot 监控台首页">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 8h8a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4Z"/><path d="M12 4v4M9 13v2m6-2v2"/><circle cx="12" cy="3" r="1"/></svg></span>
+      <span>Bot 监控台<small>MESSAGE OBSERVATORY</small></span>
+    </a>
+    <div class="workspace-label">工作空间 <span>消息观测</span></div>
+    <button class="group-button all-groups active" id="all-groups" aria-pressed="true">
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span>
+      <span class="group-label">全部群聊</span><span class="group-count" id="all-group-count">—</span>
+    </button>
+    <div class="sidebar-section-title"><span>已发现的群聊</span><span id="group-total">0</span></div>
+    <label class="group-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="group-search" type="search" placeholder="查找群名称或群号" aria-label="查找群聊" autocomplete="off"></label>
+    <nav class="group-list" id="group-list" aria-label="群聊列表"><p class="sidebar-empty">正在读取群聊…</p></nav>
+    <div class="sidebar-footer"><span class="tiny-dot"></span><span>轻量记录 · 本地留存</span><small id="retention-info">正在读取保留策略</small></div>
+  </aside>
+
+  <main class="main">
+    <!-- 顶栏：连接状态和凭证入口。 -->
+    <header class="topbar">
+      <div class="breadcrumb"><button class="icon-button mobile-menu" id="mobile-menu" aria-label="打开群聊导航" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span>工作空间</span><span class="crumb-slash">/</span><strong>群聊动态</strong></div>
+      <div class="topbar-right"><span class="connection-badge" id="connection-status" role="status"><i></i><span>正在连接</span></span><button class="access-button" id="access-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span id="access-label">访问凭证</span></button></div>
+    </header>
+
+    <div class="page-content">
+      <section class="page-heading" aria-labelledby="page-title">
+        <div><p class="eyebrow"><span></span> LIVE MESSAGE FEED</p><h1 id="page-title">群聊动态<span class="heading-dot">.</span></h1><p class="page-description">每个群的消息与指令，都在这里。</p></div>
+        <div class="page-actions"><button class="button secondary" id="pause-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>暂停实时</span></button><button class="button primary" id="refresh-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 7a7 7 0 0 1 11.5-1L20 9M4 15l2.4 3A7 7 0 0 0 18 17"/></svg><span>刷新消息</span></button></div>
+      </section>
+
+      <!-- 记录概览：数据库保留量，不等于插件业务执行成功次数。 -->
+      <section class="stats-grid" aria-label="记录概览">
+        <article class="stat-card"><div class="stat-label">已记录消息<span class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l-3 3v-10a9 9 0 1 1 18-1Z"/><path d="M7 9h9M7 13h6"/></svg></span></div><strong class="stat-value" id="stat-messages">—</strong><p>当前保留的全部群消息</p></article>
+        <article class="stat-card"><div class="stat-label">识别到的指令<span class="stat-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 7 5 5-5 5m8 0h6"/></svg></span></div><strong class="stat-value" id="stat-commands">—</strong><p id="command-ratio">按配置的指令前缀识别</p></article>
+        <article class="stat-card"><div class="stat-label">已发现群聊<span class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg></span></div><strong class="stat-value" id="stat-groups">—</strong><p id="bot-summary">正在获取 Bot 状态</p></article>
+        <article class="stat-card last-activity"><div class="stat-label">最近接收<span class="stat-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><strong class="stat-value time-value" id="stat-last-time">—</strong><p id="last-time-date">等待接收消息</p></article>
+      </section>
+
+      <!-- 发送区：features.js 管理提交、发送编号和结果回执。 -->
+      <!-- disabled/maxlength 提供浏览器侧交互限制，后台还会重新检查发送目标、长度及授权。
+           发送结果区保留未知回执，查询结果不会自动重新发送消息。 -->
+      <section class="composer" aria-labelledby="composer-title">
+        <div class="composer-heading"><h2 id="composer-title">发送群消息</h2><span id="send-target">请先选择一个群聊</span></div>
+        <form id="send-form">
+          <label class="sr-only" for="send-text">要发送的文字</label>
+          <textarea id="send-text" rows="3" maxlength="2000" placeholder="先从左侧选择目标群，再输入要发送的文字…" disabled></textarea>
+          <div class="composer-actions"><span id="send-hint">消息将以所选 Bot 的身份发送。</span><span id="send-count">0 / 2000</span><button class="button primary" id="send-button" type="submit" disabled>发送消息</button></div>
+        </form>
+        <div class="send-result" id="send-result" role="status" hidden><p id="send-status"></p><p id="send-preview"></p><button type="button" id="send-check" hidden>查询发送结果</button><button type="button" id="send-dismiss" hidden>已核实群聊，继续编辑</button></div>
+      </section>
+      <!-- 插件开关：本群开关立即生效；全局目录开关在下次启动时生效。 -->
+      <section class="plugin-panel" aria-labelledby="plugin-title">
+        <div class="plugin-heading"><div><p class="eyebrow"><span></span>PLUGIN CONTROL</p><h2 id="plugin-title">插件管理</h2><p id="plugin-description">可按群即时控制，也可调整下次启动的全局加载状态。</p></div><button class="button secondary" id="plugin-refresh" type="button">刷新插件</button></div>
+        <div class="plugin-scope" id="plugin-scope" role="group" aria-label="插件管理范围">
+          <button type="button" data-plugin-scope="group" disabled>本群 · 即时生效</button>
+          <button type="button" data-plugin-scope="global" class="selected" aria-pressed="true">全局 · 重启后生效</button>
+        </div>
+        <p class="plugin-notice" id="plugin-notice" role="status">选择一个群后即可使用“本群”即时开关。</p>
+        <div class="plugin-list" id="plugin-list" aria-live="polite"><p class="sidebar-empty">正在读取插件状态…</p></div>
+      </section>
+      <!-- 消息区：筛选、历史翻页和定时拉取均由 app.js 管理。 -->
+      <section class="feed-panel" aria-labelledby="feed-title">
+        <div class="feed-heading"><div class="feed-heading-text"><h2 id="feed-title">全部群聊</h2><span id="feed-subtitle">消息时间线</span></div><div class="feed-mode" id="feed-mode"><i></i><span>每 3 秒更新</span></div></div>
+        <div class="filter-toolbar">
+          <label class="message-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="message-search" type="search" maxlength="200" placeholder="搜索消息内容、发送者…" aria-label="搜索消息" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+          <div class="kind-filter" role="group" aria-label="消息类型"><button class="selected" type="button" data-kind="all" aria-pressed="true">全部</button><button type="button" data-kind="command" aria-pressed="false">指令</button><button type="button" data-kind="message" aria-pressed="false">普通消息</button></div>
+          <label class="bot-select"><span class="sr-only">选择 Bot</span><select id="bot-filter" aria-label="选择 Bot"><option value="">所有 Bot</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg></label>
+        </div>
+        <div class="error-banner" id="error-banner" role="alert" hidden><span id="error-message"></span><button id="retry-button" type="button">重试</button></div>
+        <div class="history-banner" id="recording-warning" role="status" hidden>消息采集暂时异常，当前仍可查看已保存的记录。请检查机器人终端中的 message_dashboard 日志。</div>
+        <div class="history-banner" id="history-banner" hidden><span>正在浏览更早的记录，消息列表已暂停更新。</span><button id="latest-button" type="button">回到最新消息 <span aria-hidden="true">↑</span></button></div>
+        <div class="new-messages-wrapper" id="new-messages-wrapper" hidden><button class="new-messages-button" id="new-messages-button" type="button"><span aria-hidden="true">↑</span> <span id="new-messages-label">有新消息，点击更新</span></button></div>
+        <div class="message-list" id="message-list" aria-busy="true" tabindex="-1"><div class="empty-state"><span class="loading-spinner" aria-hidden="true"></span><h3>正在加载消息</h3><p>连接 Bot，读取最近的群聊记录。</p></div></div>
+        <div class="feed-footer"><span id="results-label" role="status">正在读取记录…</span><button class="load-more" id="load-more" type="button" hidden>加载更早的消息 <span aria-hidden="true">↓</span></button><span id="last-updated"></span></div>
+      </section>
+      <!-- 健康区：展开后由 health.js 拉取，加载状态与功能运行结果分别展示。 -->
+      <!-- 此 details 默认收起，避免主页进入时就请求全部运行观测；health.js 负责展开后的取数。
+           表头与 health.js 的 8 个单元格一一对应，修改列顺序需要同时修改两处。 -->
+      <details id="health-panel" class="health-panel">
+        <summary>插件运行健康 · 点击查看</summary>
+        <div class="health-toolbar"><p id="health-note" role="status">展开后读取全局运行状态。加载成功和功能成功分别显示。</p><button type="button" id="health-refresh">刷新状态</button></div>
+        <div class="health-table-scroll"><table class="health-table"><thead><tr><th>插件</th><th>实际加载</th><th data-short="状态">运行状态 / 最近操作</th><th data-short="时间">最近成功 / 服务观测</th><th data-short="待发">待发目标</th><th data-short="耗时">耗时</th><th data-short="缓存">缓存最近观测 / 本次启动累计命中</th></tr></thead><tbody id="health-rows"></tbody></table></div>
+      </details>
+      <footer class="page-footer"><p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.2"/></svg>下方列表为收到的消息；发送结果显示在发送框。图片与合并转发可按需展开，语音显示摘要。</p><span id="recording-since"></span></footer>
+    </div>
+  </main>
+
+  <!-- 凭证弹窗：令牌不写进页面常量，由 app.js 处理当前浏览器会话。 -->
+  <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title" aria-describedby="auth-description">
+    <form id="auth-form"><button class="dialog-close icon-button" id="auth-close" type="button" aria-label="关闭访问凭证窗口"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><span class="auth-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></span><p class="eyebrow">PRIVATE WORKSPACE</p><h2 id="auth-title">连接你的监控台</h2><p id="auth-description">远程访问需要填写配置的访问令牌。凭证仅保存在当前浏览器标签页的会话中。</p><label for="auth-token">访问令牌</label><input id="auth-token" type="password" autocomplete="off" spellcheck="false" placeholder="输入 MESSAGE_DASHBOARD_TOKEN" aria-describedby="auth-error"><p class="auth-error" id="auth-error" role="alert"></p><button class="button primary auth-submit" id="auth-submit" type="submit">连接监控台 <span aria-hidden="true">→</span></button><button class="auth-clear" id="auth-clear" type="button" hidden>清除凭证并退出</button><p class="auth-note">本机访问通常无需填写凭证。</p></form>
+  </dialog>
+</body>
+</html>

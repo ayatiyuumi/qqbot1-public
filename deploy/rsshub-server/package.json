@@ -1,0 +1,9 @@
+{
+  "name": "qqbot1-rsshub-launcher",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "rsshub": "1.0.0-master.697421b",
+    "@hono/node-server": "2.1.1"
+  }
+}

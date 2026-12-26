@@ -1,0 +1,70 @@
+{
+  "_meta": {
+    "scheme": "QSid (NTQQ sysface)",
+    "api": "set_msg_emoji_like emoji_id",
+    "sources": [
+      "https://bot.q.qq.com/wiki/develop/api-v2/openapi/emoji/model.html",
+      "https://github.com/WhiteBr1ck/koishi-plugin-emoji-like",
+      "https://github.com/FloranceYeh/astrbot_plugin_qmessageq/blob/main/faces.py",
+      "https://github.com/LLOneBot/LLOneBot (emojiId length>3 => type2 unicode)"
+    ],
+    "do_not_use": [
+      "https://github.com/eya46/ShadowBot/blob/main/src/plugins/reaction.py  # IQLid scheme, e.g. 捂脸=10264 not 264"
+    ],
+    "recommended_reactions": {
+      "76": "赞",
+      "99": "鼓掌",
+      "182": "笑哭",
+      "201": "点赞",
+      "264": "捂脸",
+      "265": "辣眼睛",
+      "268": "问号脸",
+      "270": "emm",
+      "271": "吃瓜",
+      "357": "裂开",
+      "128077": "👍",
+      "128514": "😂"
+    }
+  },
+  "system_faces_official_partial": {
+    "4": "得意",
+    "5": "流泪",
+    "8": "睡",
+    "9": "大哭",
+    "10": "尴尬",
+    "12": "调皮",
+    "14": "微笑",
+    "16": "酷",
+    "21": "可爱",
+    "23": "傲慢",
+    "26": "惊恐",
+    "27": "流汗",
+    "28": "憨笑",
+    "32": "疑问",
+    "34": "晕",
+    "76": "赞",
+    "99": "鼓掌",
+    "101": "坏笑",
+    "106": "委屈",
+    "111": "可怜",
+    "173": "泪奔",
+    "174": "无奈",
+    "179": "doge",
+    "182": "笑哭",
+    "201": "点赞",
+    "222": "抱抱",
+    "262": "脑阔疼",
+    "264": "捂脸",
+    "265": "辣眼睛",
+    "268": "问号脸",
+    "269": "暗中观察",
+    "270": "emm",
+    "271": "吃瓜",
+    "272": "呵呵哒",
+    "290": "敲开心",
+    "307": "喵喵",
+    "319": "比心",
+    "320": "庆祝",
+    "326": "生气"
+  }
+}

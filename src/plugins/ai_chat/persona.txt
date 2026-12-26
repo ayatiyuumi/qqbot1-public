@@ -1,0 +1,4 @@
+# 人设已迁到 personas/ 目录（示例配置使用 personas/zy.txt「纸鸢」）。
+# 本文件只在 personas/ 里没有可切换人设时作为回退，请不要在这里改角色正文。
+# 查看与切换：/人设 、/人设 列表 、/人设 切换 名称（切换需要 ai_memory 角色）。
+# 全局默认记在同目录 persona_state.json 的 active 字段；按群覆盖在 groups，不会被改默认清掉。
