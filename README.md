@@ -66,7 +66,7 @@
 下面以 Windows PowerShell 为例。先安装 Git 和 Python 3.11 或更新的 3.x 版本。首次克隆时，在没有同名子目录的工作区执行以下命令。已取得源码时，直接进入包含 `pyproject.toml` 的根目录。
 
 ```powershell
-git clone https://github.com/ayatiyuumi/qqbot1-public.git qqbot1
+git clone https://github.com/YuYuumiWang/qqbot1-public.git qqbot1
 Set-Location -LiteralPath .\qqbot1
 ```
 
